@@ -1,0 +1,11 @@
+{
+  "firstname": "Stella",
+  "lastname": "Marques",
+  "totalprice": 111,
+  "depositpaid": true,
+  "bookingdates": {
+    "checkin": "2025-08-08",
+    "checkout": "2025-09-01"
+  },
+  "additionalneeds": "Café da manhã e almoço."
+}
