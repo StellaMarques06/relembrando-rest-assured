@@ -1,4 +1,5 @@
 import io.restassured.RestAssured;
+import io.restassured.path.json.JsonPath;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -18,7 +19,7 @@ public class TesteBasico {
 
     // Define um método de teste
     @Test
-    public void testGetBooking() {
+    public void listarReservas() {
         // Configura a URL base para as requisições da API
         RestAssured.baseURI = "https://restful-booker.herokuapp.com";
 
@@ -33,12 +34,37 @@ public class TesteBasico {
     }
 
     @Test
-    public void testWithId() {
+    public void buscarReservaId() throws IOException {
         RestAssured.baseURI = "https://restful-booker.herokuapp.com";
+
+        // 1. Criar a reserva
+        String jsonBody = lerJson("src/test/resources/payloads/reserva.json");
+
+        String response = given()
+                .header("Content-Type", "application/json")
+                .body(jsonBody)
+                .when()
+                .post("/booking")
+                .then()
+                .statusCode(200)
+                .body("booking.firstname", equalTo("Stella"))
+                .body("booking.lastname", equalTo("Marques"))
+                .body("booking.totalprice", equalTo(111))
+                .body("booking.depositpaid", is(true))
+                .body("booking.bookingdates.checkin", equalTo("2025-08-08"))
+                .body("booking.bookingdates.checkout", equalTo("2025-09-01"))
+                .body("booking.additionalneeds", equalTo("Café da manhã e almoço."))
+                .extract().asString(); // extrai o JSON da resposta
+
+        // 2. Extrair o bookingid
+        JsonPath js = new JsonPath(response);
+        int bookingId = js.getInt("bookingid");
+
+        // 3. Buscar a reserva criada e validar
         given()
                 .header("Accept", "application/json")
                 .when()
-                .get("/booking/263")
+                .get("/booking/" + bookingId)
                 .then()
                 .statusCode(200)
                 .body("firstname", equalTo("Stella"))
@@ -48,7 +74,7 @@ public class TesteBasico {
                 .body("bookingdates.checkin", equalTo("2025-08-08"))
                 .body("bookingdates.checkout", equalTo("2025-09-01"))
                 .body("additionalneeds", equalTo("Café da manhã e almoço."))
-                .log().all();    // Loga no console todos os detalhes da resposta (body, headers, etc.)
+                .log().all();
     }
 
     @Test
