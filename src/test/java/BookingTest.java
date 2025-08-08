@@ -3,6 +3,7 @@ import io.restassured.config.EncoderConfig;
 import io.restassured.config.RestAssuredConfig;
 import io.restassured.path.json.JsonPath;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -28,6 +29,7 @@ public class BookingTest {
         return new String(Files.readAllBytes(Paths.get(caminhoArquivo)), "UTF-8");
     }
 
+    @Tag("Busca")
     @Test
     public void listarReservas() {
         given()
@@ -39,6 +41,7 @@ public class BookingTest {
                 .log().all();
     }
 
+    @Tag("Busca")
     @Test
     public void buscarReservaId() throws IOException {
         String jsonBody = lerJson("src/test/resources/payloads/reserva.json");
@@ -86,7 +89,7 @@ public class BookingTest {
                 .body("additionalneeds", equalTo("Café da manhã e almoço."));
     }
 
-
+    @Tag("Cadastro")
     @Test
     public void cadastrarReserva() throws IOException {
         String jsonBody = lerJson("src/test/resources/payloads/reserva.json");
